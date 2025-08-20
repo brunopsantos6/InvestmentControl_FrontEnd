@@ -1,0 +1,142 @@
+<div class="investment-list-container">
+  <!-- Header -->
+  <div class="header">
+    <h1>Controle de Investimentos</h1>
+    <div class="total-invested">
+      <span class="label">Total Investido:</span>
+      <span class="value">{{ formatCurrency(totalInvested) }}</span>
+    </div>
+  </div>
+
+  <!-- Mensagens -->
+  <div class="messages">
+    <div *ngIf="error" class="alert alert-error">
+      {{ error }}
+    </div>
+    <div *ngIf="success" class="alert alert-success">
+      {{ success }}
+    </div>
+  </div>
+
+  <!-- Estatísticas -->
+  <div class="statistics" *ngIf="hasData">
+      <h3>Resumo por Categoria</h3>
+      <div class="stats-list">
+        <div *ngFor="let stat of statistics.items" class="stat-item" [style.border-left-color]="stat.color">
+          <div class="stat-info">
+            <span class="stat-label">{{ stat.label }}</span>
+            <span class="stat-amount">{{ formatCurrency(stat.amount) }}</span>
+          </div>
+          <div class="stat-percentage">
+            {{ stat.percentage.toFixed(1) }}%
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-summary">
+        <div class="summary-item">
+          <span class="summary-label">Total de Investimentos:</span>
+          <span class="summary-value">{{ statistics.count }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Valor Total:</span>
+          <span class="summary-value">{{ formatCurrency(statistics.total) }}</span>
+        </div>
+      </div>
+    </div>
+    
+  <div class="no-data-message" *ngIf="!hasData">
+    <div class="no-data-icon">📊</div>
+    <h3>Nenhum investimento encontrado</h3>
+    <p>Adicione alguns investimentos para visualizar o gráfico de distribuição.</p>
+  </div>
+
+  <!-- Filtros e Ações -->
+  <div class="filters-actions">
+    <div class="filters">
+      <div class="filter-group">
+        <label for="search">Buscar:</label>
+        <input id="search" type="text" [(ngModel)]="searchTerm" placeholder="Nome ou tipo do investimento"
+          class="form-control">
+      </div>
+
+      <div class="filter-group">
+        <label for="filterType">Filtrar por tipo:</label>
+        <select id="filterType" [(ngModel)]="filterType" class="form-control">
+          <option value="">Todos os tipos</option>
+          <option *ngFor="let type of investmentTypes" [value]="type">
+            {{ investmentTypeLabels[type] }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" (click)="openCreateForm()">
+      Novo Investimento
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading">
+    Carregando...
+  </div>
+
+  <!-- Tabela de Investimentos -->
+  <div class="table-container" *ngIf="!loading">
+    <table class="investments-table">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Tipo</th>
+          <th>Valor Investido</th>
+          <th>Data do Investimento</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let investment of filteredInvestments" class="investment-row">
+          <td class="name">{{ investment.name }}</td>
+          <td class="type">
+            <span class="type-badge" [class]="'type-' + investment.type.toLowerCase()">
+              {{ investmentTypeLabels[investment.type] }}
+            </span>
+          </td>
+          <td class="amount">{{ formatCurrency(investment.investedAmount) }}</td>
+          <td class="date">{{ formatDate(investment.investmentDate) }}</td>
+          <td class="actions">
+            <button class="btn btn-small btn-secondary" (click)="openEditForm(investment)" title="Editar">
+              Editar
+            </button>
+            <button class="btn btn-small btn-danger" (click)="deleteInvestment(investment)" title="Excluir">
+              Excluir
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="filteredInvestments.length === 0" class="no-data">
+          <td colspan="5">
+            <div class="no-data-message">
+              <p *ngIf="investments.length === 0">Nenhum investimento cadastrado.</p>
+              <p *ngIf="investments.length > 0 && filteredInvestments.length === 0">
+                Nenhum investimento encontrado com os filtros aplicados.
+              </p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal do Formulário -->
+  <div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingInvestment ? 'Editar Investimento' : 'Novo Investimento' }}</h2>
+        <button class="btn-close" (click)="closeForm()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <app-investment-form [investment]="editingInvestment" (saved)="onInvestmentSaved()" (cancelled)="closeForm()">
+        </app-investment-form>
+      </div>
+    </div>
+  </div>
+</div>

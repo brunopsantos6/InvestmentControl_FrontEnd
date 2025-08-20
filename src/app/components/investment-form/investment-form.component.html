@@ -1,0 +1,100 @@
+<form class="investment-form" (ngSubmit)="onSubmit()" #investmentForm="ngForm">
+  <!-- Mensagem de erro -->
+  <div *ngIf="error" class="alert alert-error">
+    {{ error }}
+  </div>
+
+  <!-- Campo Nome -->
+  <div class="form-group">
+    <label for="name" class="form-label">Nome do Investimento</label>
+    <input
+      id="name"
+      type="text"
+      class="form-control"
+      [(ngModel)]="formData.name"
+      name="name"
+      placeholder="Ex: Apple Inc., Fundo XYZ"
+      maxlength="255"
+      required
+      [disabled]="loading"
+      #nameField="ngModel">
+    <div *ngIf="nameField.invalid && nameField.touched" class="field-error">
+      <span *ngIf="nameField.errors?.['required']">O nome do investimento é obrigatório.</span>
+    </div>
+  </div>
+
+  <!-- Campo Tipo -->
+  <div class="form-group">
+    <label for="type" class="form-label">Tipo de Investimento</label>
+    <select
+      id="type"
+      class="form-control"
+      [(ngModel)]="formData.type"
+      name="type"
+      required
+      [disabled]="loading">
+      <option *ngFor="let type of investmentTypes" [value]="type">
+        {{ investmentTypeLabels[type] }}
+      </option>
+    </select>
+  </div>
+
+  <!-- Campo Valor Investido -->
+  <div class="form-group">
+    <label for="investedAmount" class="form-label">Valor Investido (R$)</label>
+    <input
+      id="investedAmount"
+      type="number"
+      class="form-control"
+      [(ngModel)]="formData.investedAmount"
+      name="investedAmount"
+      placeholder="0.00"
+      min="0.01"
+      step="0.01"
+      required
+      [disabled]="loading"
+      #amountField="ngModel">
+    <div *ngIf="amountField.invalid && amountField.touched" class="field-error">
+      <span *ngIf="amountField.errors?.['required']">O valor investido é obrigatório.</span>
+      <span *ngIf="amountField.errors?.['min'] || formData.investedAmount <= 0">O valor deve ser maior que zero.</span>
+    </div>
+  </div>
+
+  <!-- Campo Data do Investimento -->
+  <div class="form-group">
+    <label for="investmentDate" class="form-label">Data do Investimento</label>
+    <input
+      id="investmentDate"
+      type="date"
+      class="form-control"
+      [(ngModel)]="formData.investmentDate"
+      name="investmentDate"
+      required
+      [disabled]="loading"
+      [max]="maxDate"
+      #dateField="ngModel">
+    <div *ngIf="dateField.invalid && dateField.touched" class="field-error">
+      <span *ngIf="dateField.errors?.['required']">A data do investimento é obrigatória.</span>
+      <span *ngIf="dateField.errors?.['max'] || isDateInFuture()">A data do investimento não pode estar no futuro.</span>
+    </div>
+  </div>
+
+  <!-- Botões de ação -->
+  <div class="form-actions">
+    <button
+      type="button"
+      class="btn btn-secondary"
+      (click)="onCancel()"
+      [disabled]="loading">
+      Cancelar
+    </button>
+    
+    <button
+      type="submit"
+      class="btn btn-primary"
+      [disabled]="loading || !investmentForm.valid">
+      <span *ngIf="loading">Salvando...</span>
+      <span *ngIf="!loading">{{ submitButtonText }}</span>
+    </button>
+  </div>
+</form>
